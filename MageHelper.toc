@@ -3,6 +3,7 @@
 ## Notes: Mage utility addon
 ## Author: Custom
 ## Version: 1.0
+## SavedVariables: MageHelperDB
 
 Core.lua
 Spells.lua
