@@ -6,33 +6,42 @@ eventFrame:RegisterEvent("PLAYER_ENTERING_WORLD")
 eventFrame:RegisterEvent("UNIT_AURA")
 eventFrame:RegisterEvent("BAG_UPDATE")
 eventFrame:RegisterEvent("SPELLS_CHANGED")
+eventFrame:RegisterEvent("ACTIONBAR_SLOT_CHANGED")
+eventFrame:RegisterEvent("ACTIONBAR_PAGE_CHANGED")
+eventFrame:RegisterEvent("UPDATE_BONUS_ACTIONBAR")
 eventFrame:RegisterEvent("PLAYER_REGEN_DISABLED")
 eventFrame:RegisterEvent("PLAYER_REGEN_ENABLED")
 
-local missingBuffs = {}
+local reportedSpellbookError
 
-local function checkBuffReminders()
+function MageHelper:CheckBuffReminders()
     if not MageHelperDB or not MageHelperDB.remindMissingBuffs then
+        self:UpdateBuffReminder(nil, nil, false)
         return
     end
 
     local _, class = UnitClass("player")
     if class ~= "MAGE" then
+        self:UpdateBuffReminder(nil, nil, false)
         return
     end
 
-    local trackedBuffs = {
-        { key = "armor", message = "Mage armor is missing." },
-        { key = "intellect", message = "Arcane Intellect/Brilliance is missing." },
-    }
-
-    for _, buff in ipairs(trackedBuffs) do
-        local missing = not MageHelper.Spells:HasBuff(buff.key)
-        if missing and missingBuffs[buff.key] ~= true then
-            MageHelper:Print(buff.message)
+    local knownBuffs, scanError = MageHelper.Spells:GetKnownBuffSpells()
+    if not knownBuffs then
+        if reportedSpellbookError ~= scanError then
+            MageHelper:Print("Buff reminder lookup failed: " .. tostring(scanError))
+            reportedSpellbookError = scanError
         end
-        missingBuffs[buff.key] = missing
+        self:UpdateBuffReminder(nil, nil, false)
+        return
     end
+
+    reportedSpellbookError = nil
+    local missingBuffs = {}
+    for kind in pairs(knownBuffs) do
+        missingBuffs[kind] = not MageHelper.Spells:HasBuff(kind)
+    end
+    self:UpdateBuffReminder(missingBuffs, knownBuffs, true)
 end
 
 eventFrame:SetScript("OnEvent", function(_, event, ...)
@@ -44,7 +53,7 @@ eventFrame:SetScript("OnEvent", function(_, event, ...)
     elseif event == "UNIT_AURA" then
         local unit = ...
         if unit == "player" then
-            checkBuffReminders()
+            MageHelper:CheckBuffReminders()
         end
     elseif event == "PLAYER_LOGIN" or event == "PLAYER_ENTERING_WORLD" then
         MageHelper:ApplyLayout()
@@ -54,7 +63,7 @@ eventFrame:SetScript("OnEvent", function(_, event, ...)
         else
             MainFrame:Hide()
         end
-        checkBuffReminders()
+        MageHelper:CheckBuffReminders()
         MageHelper:RefreshActionButtons()
     elseif event == "PLAYER_REGEN_DISABLED" then
         if MageHelper.LayoutEditing then
@@ -62,5 +71,12 @@ eventFrame:SetScript("OnEvent", function(_, event, ...)
         end
     elseif event == "BAG_UPDATE" or event == "SPELLS_CHANGED" or event == "PLAYER_REGEN_ENABLED" then
         MageHelper:RefreshActionButtons()
+        if event == "SPELLS_CHANGED" then
+            MageHelper:CheckBuffReminders()
+        end
+    elseif event == "ACTIONBAR_SLOT_CHANGED"
+        or event == "ACTIONBAR_PAGE_CHANGED"
+        or event == "UPDATE_BONUS_ACTIONBAR" then
+        MageHelper:CheckBuffReminders()
     end
 end)

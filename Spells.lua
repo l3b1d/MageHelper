@@ -12,6 +12,7 @@ local conjureRanks = {
         { spellID = 5504, itemID = 5350 },
     },
     food = {
+        { spellID = 42956, itemID = 43523 },
         { spellID = 42955, itemID = 43518 },
         { spellID = 33717, itemID = 22019 },
         { spellID = 28612, itemID = 22895 },
@@ -27,8 +28,8 @@ local conjureRanks = {
 local buffSpellIDs = {
     armor = {
         43023, 27125, 22783, 22782, 6117,
-        43046, 30482,
-        27124, 10220, 10219, 7320, 7302, 7301, 7300, 168,
+        43046, 43045, 30482,
+        43008, 27124, 10220, 10219, 7320, 7302, 7301, 7300, 168,
     },
     intellect = {
         43002, 27127, 23028,
@@ -36,7 +37,7 @@ local buffSpellIDs = {
     },
 }
 
-function MageHelper.Spells:GetKnownSpellIDs()
+local function getSpellbookNames()
     local getSpellName = GetSpellName or GetSpellBookItemName
     if type(GetNumSpellTabs) ~= "function"
         or type(GetSpellTabInfo) ~= "function"
@@ -45,8 +46,9 @@ function MageHelper.Spells:GetKnownSpellIDs()
     end
 
     local bookType = BOOKTYPE_SPELL or "spell"
-    local known = {}
     local knownSpellNames = {}
+    local knownSpellIDs = {}
+    local hasSpellbookIDs = type(GetSpellBookItemInfo) == "function"
 
     for tabIndex = 1, GetNumSpellTabs() do
         local _, _, offset, numSpells = GetSpellTabInfo(tabIndex)
@@ -56,15 +58,63 @@ function MageHelper.Spells:GetKnownSpellIDs()
                 if spellName then
                     knownSpellNames[spellName .. (spellRank or "")] = true
                 end
+                if hasSpellbookIDs then
+                    local spellType, spellID = GetSpellBookItemInfo(spellIndex, bookType)
+                    if spellType == "SPELL" and spellID then
+                        knownSpellIDs[spellID] = true
+                    end
+                end
             end
         end
     end
 
+    return knownSpellNames, knownSpellIDs, hasSpellbookIDs
+end
+
+function MageHelper.Spells:GetKnownSpellIDs()
+    local knownSpellNames, knownSpellIDs, hasSpellbookIDs = getSpellbookNames()
+    if not knownSpellNames then
+        return nil, knownSpellIDs
+    end
+
+    local known = {}
     for _, ranks in pairs(conjureRanks) do
         for _, rank in ipairs(ranks) do
-            local spellName, spellRank = GetSpellInfo(rank.spellID)
-            if spellName and knownSpellNames[spellName .. (spellRank or "")] then
+            local isKnown = knownSpellIDs[rank.spellID]
+            if not hasSpellbookIDs then
+                local spellName, spellRank = GetSpellInfo(rank.spellID)
+                isKnown = spellName and knownSpellNames[spellName .. (spellRank or "")]
+            end
+            if isKnown then
                 known[rank.spellID] = true
+            end
+        end
+    end
+
+    return known
+end
+
+function MageHelper.Spells:GetKnownBuffSpells()
+    local knownSpellNames, knownSpellIDs, hasSpellbookIDs = getSpellbookNames()
+    if not knownSpellNames then
+        return nil, knownSpellIDs
+    end
+
+    local known = {}
+    for kind, spellIDs in pairs(buffSpellIDs) do
+        for _, spellID in ipairs(spellIDs) do
+            local spellName, spellRank, spellIcon = GetSpellInfo(spellID)
+            local isKnown = knownSpellIDs[spellID]
+            if not hasSpellbookIDs then
+                isKnown = spellName and knownSpellNames[spellName .. (spellRank or "")]
+            end
+            if spellName and isKnown then
+                known[kind] = {
+                    name = spellName,
+                    spellID = spellID,
+                    icon = spellIcon,
+                }
+                break
             end
         end
     end

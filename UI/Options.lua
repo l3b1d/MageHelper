@@ -15,6 +15,7 @@ reminderCheckbox:SetPoint("TOPLEFT", 16, -44)
 _G.MageHelperReminderCheckboxText:SetText("Remind me about missing mage buffs")
 reminderCheckbox:SetScript("OnClick", function(self)
     MageHelperDB.remindMissingBuffs = self:GetChecked() and true or false
+    MageHelper:CheckBuffReminders()
 end)
 
 local actionPanelCheckbox = CreateFrame(
