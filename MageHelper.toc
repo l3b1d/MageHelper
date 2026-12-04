@@ -1,0 +1,10 @@
+## Interface: 30300
+## Title: MageHelper
+## Notes: Mage utility addon
+## Author: Custom
+## Version: 1.0
+
+Core.lua
+Spells.lua
+Events.lua
+UI\MainFrame.lua
