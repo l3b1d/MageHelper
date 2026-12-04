@@ -1,0 +1,98 @@
+local frame = CreateFrame("Frame", "MageHelperMainFrame", UIParent)
+MainFrame = frame
+
+frame:SetSize(300, 190)
+frame:SetPoint("CENTER")
+frame:SetMovable(true)
+frame:EnableMouse(true)
+frame:RegisterForDrag("LeftButton")
+frame:SetScript("OnDragStart", frame.StartMoving)
+frame:SetScript("OnDragStop", frame.StopMovingOrSizing)
+frame:SetFrameStrata("MEDIUM")
+frame:SetBackdrop({
+    bgFile = "Interface\\DialogFrame\\UI-DialogBox-Background",
+    edgeFile = "Interface\\DialogFrame\\UI-DialogBox-Border",
+    tile = true,
+    tileSize = 32,
+    edgeSize = 32,
+    insets = { left = 11, right = 12, top = 12, bottom = 11 },
+})
+
+local title = frame:CreateFontString(nil, "OVERLAY", "GameFontNormal")
+title:SetPoint("TOP", 0, -16)
+title:SetText("MageHelper")
+
+local instructions = frame:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
+instructions:SetPoint("TOP", title, "BOTTOM", 0, -8)
+instructions:SetText("Left-click to use | Right-click to conjure")
+
+local closeButton = CreateFrame("Button", nil, frame, "UIPanelCloseButton")
+closeButton:SetPoint("TOPRIGHT", -4, -4)
+
+local actionButtons = {}
+MageHelper.ActionButtons = actionButtons
+
+local function createActionButton(kind, titleText, point)
+    local button = CreateFrame(
+        "Button",
+        nil,
+        frame,
+        "SecureActionButtonTemplate,UIPanelButtonTemplate"
+    )
+    button.kind = kind
+    button:SetSize(125, 80)
+    button:SetPoint(unpack(point))
+    button:RegisterForClicks("AnyUp")
+    button:SetNormalFontObject("GameFontNormal")
+
+    button:SetScript("OnEnter", function(self)
+        GameTooltip:SetOwner(self, "ANCHOR_TOP")
+        GameTooltip:SetText(titleText)
+        GameTooltip:AddLine("Left-click: use conjured " .. kind, 1, 1, 1)
+        GameTooltip:AddLine("Right-click: conjure " .. kind, 1, 1, 1)
+        GameTooltip:Show()
+    end)
+    button:SetScript("OnLeave", function()
+        GameTooltip:Hide()
+    end)
+
+    actionButtons[kind] = button
+    return button
+end
+
+createActionButton("water", "Conjured Water", { "LEFT", frame, "LEFT", 18, -8 })
+createActionButton("food", "Conjured Food", { "RIGHT", frame, "RIGHT", -18, -8 })
+
+function MageHelper:RefreshActionButtons()
+    if InCombatLockdown() then
+        return
+    end
+
+    for kind, button in pairs(actionButtons) do
+        local spellName = MageHelper.Spells:GetBestConjure(kind)
+        if spellName then
+            button:SetAttribute("type2", "spell")
+            button:SetAttribute("spell2", spellName)
+        else
+            button:SetAttribute("type2", nil)
+            button:SetAttribute("spell2", nil)
+        end
+
+        local itemID, itemCount = MageHelper.Spells:GetConjuredItemInBags(kind)
+        if itemID then
+            button:SetAttribute("type1", "item")
+            button:SetAttribute("item1", "item:" .. itemID)
+        else
+            button:SetAttribute("type1", nil)
+            button:SetAttribute("item1", nil)
+        end
+
+        if spellName then
+            button:SetText(string.format("%s\nUse: %d", kind, itemCount))
+        else
+            button:SetText(string.format("%s\nSpell not learned", kind))
+        end
+    end
+end
+
+frame:Hide()
