@@ -37,16 +37,34 @@ local buffSpellIDs = {
 }
 
 function MageHelper.Spells:GetKnownSpellIDs()
+    local getSpellName = GetSpellName or GetSpellBookItemName
+    if type(GetNumSpellTabs) ~= "function"
+        or type(GetSpellTabInfo) ~= "function"
+        or type(getSpellName) ~= "function" then
+        return nil, "spellbook API is unavailable"
+    end
+
+    local bookType = BOOKTYPE_SPELL or "spell"
     local known = {}
+    local knownSpellNames = {}
 
     for tabIndex = 1, GetNumSpellTabs() do
         local _, _, offset, numSpells = GetSpellTabInfo(tabIndex)
         if offset and numSpells then
             for spellIndex = offset + 1, offset + numSpells do
-                local itemType, spellID = GetSpellBookItemInfo(spellIndex, BOOKTYPE_SPELL)
-                if itemType == "SPELL" and spellID then
-                    known[spellID] = true
+                local spellName, spellRank = getSpellName(spellIndex, bookType)
+                if spellName then
+                    knownSpellNames[spellName .. (spellRank or "")] = true
                 end
+            end
+        end
+    end
+
+    for _, ranks in pairs(conjureRanks) do
+        for _, rank in ipairs(ranks) do
+            local spellName, spellRank = GetSpellInfo(rank.spellID)
+            if spellName and knownSpellNames[spellName .. (spellRank or "")] then
+                known[rank.spellID] = true
             end
         end
     end
@@ -60,12 +78,15 @@ function MageHelper.Spells:GetBestConjure(kind)
         return nil
     end
 
-    local known = self:GetKnownSpellIDs()
+    local known, scanError = self:GetKnownSpellIDs()
+    if not known then
+        return nil, nil, scanError
+    end
     for _, rank in ipairs(ranks) do
         if known[rank.spellID] then
             local spellName = GetSpellInfo(rank.spellID)
             if spellName then
-                return spellName
+                return spellName, rank.spellID
             end
         end
     end

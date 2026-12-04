@@ -24,7 +24,7 @@ title:SetText("MageHelper")
 
 local instructions = frame:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
 instructions:SetPoint("TOP", title, "BOTTOM", 0, -8)
-instructions:SetText("Left-click to use | Right-click to conjure")
+instructions:SetText("Left-click: use | Right-click: conjure")
 
 local closeButton = CreateFrame("Button", nil, frame, "UIPanelCloseButton")
 closeButton:SetPoint("TOPRIGHT", -4, -4)
@@ -33,23 +33,25 @@ local actionButtons = {}
 MageHelper.ActionButtons = actionButtons
 
 local function createActionButton(kind, titleText, point)
-    local button = CreateFrame(
-        "Button",
-        nil,
-        frame,
-        "SecureActionButtonTemplate,UIPanelButtonTemplate"
-    )
+    local button = CreateFrame("Button", nil, frame, "SecureActionButtonTemplate")
     button.kind = kind
     button:SetSize(125, 80)
     button:SetPoint(unpack(point))
     button:RegisterForClicks("AnyUp")
-    button:SetNormalFontObject("GameFontNormal")
+    button:SetNormalTexture("Interface\\Buttons\\UI-Panel-Button-Up")
+    button:SetPushedTexture("Interface\\Buttons\\UI-Panel-Button-Down")
+    button:SetHighlightTexture("Interface\\Buttons\\UI-Panel-Button-Highlight")
+
+    local label = button:CreateFontString(nil, "OVERLAY", "GameFontNormal")
+    label:SetPoint("CENTER")
+    label:SetWidth(115)
+    button.label = label
 
     button:SetScript("OnEnter", function(self)
         GameTooltip:SetOwner(self, "ANCHOR_TOP")
-        GameTooltip:SetText(titleText)
-        GameTooltip:AddLine("Left-click: use conjured " .. kind, 1, 1, 1)
-        GameTooltip:AddLine("Right-click: conjure " .. kind, 1, 1, 1)
+        GameTooltip:SetText(titleText, 1, 1, 1, 1)
+        GameTooltip:AddLine("Left-click: use from bags", 1, 1, 1)
+        GameTooltip:AddLine("Right-click: conjure", 1, 1, 1)
         GameTooltip:Show()
     end)
     button:SetScript("OnLeave", function()
@@ -88,9 +90,16 @@ function MageHelper:RefreshActionButtons()
         end
 
         if spellName then
-            button:SetText(string.format("%s\nUse: %d", kind, itemCount))
+            button.label:SetText(string.format(
+                "%s\nIn bags: %d\nRight-click: conjure",
+                kind,
+                itemCount
+            ))
         else
-            button:SetText(string.format("%s\nSpell not learned", kind))
+            button.label:SetText(string.format(
+                "%s\nConjure spell not learned",
+                kind
+            ))
         end
     end
 end

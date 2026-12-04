@@ -47,11 +47,35 @@ SlashCmdList["MAGEHELPER"] = function(message)
         MageHelper:Print("/mh status - show addon status")
     elseif message == "status" then
         for _, kind in ipairs({ "water", "food" }) do
-            local spellName = MageHelper.Spells:GetBestConjure(kind)
-            if spellName then
-                MageHelper:Print(kind .. ": " .. spellName .. " is ready.")
+            local ok, spellName, spellID, lookupError = pcall(
+                MageHelper.Spells.GetBestConjure,
+                MageHelper.Spells,
+                kind
+            )
+            if not ok then
+                MageHelper:Print(kind .. " spell lookup failed: " .. tostring(spellName))
+            elseif lookupError then
+                MageHelper:Print(kind .. " spell lookup failed: " .. tostring(lookupError))
+            elseif spellName then
+                local itemOK, itemID, itemCount = pcall(
+                    MageHelper.Spells.GetConjuredItemInBags,
+                    MageHelper.Spells,
+                    kind
+                )
+                if not itemOK then
+                    MageHelper:Print(kind .. " bag lookup failed: " .. tostring(itemID))
+                else
+                    MageHelper:Print(string.format(
+                        "%s: %s (spell %d); bags: %d of item %s.",
+                        kind,
+                        spellName,
+                        spellID,
+                        itemCount,
+                        itemID and tostring(itemID) or "none"
+                    ))
+                end
             else
-                MageHelper:Print(kind .. ": conjure spell not found in spellbook. Learn it from a mage trainer.")
+                MageHelper:Print(kind .. ": no supported conjure spell found in the spellbook.")
             end
         end
     else

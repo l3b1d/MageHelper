@@ -17,7 +17,7 @@
     "Lua.diagnostics.globals": [
         "SlashCmdList",
         "DEFAULT_CHAT_FRAME",
-        "GetSpellBookItemInfo",
+        "GetSpellName",
         "BOOKTYPE_SPELL",
         "NUM_BAG_SLOTS"
     ]
