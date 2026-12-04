@@ -35,6 +35,7 @@ function MageHelper:RefreshActionButtons()
         button.icon:SetTexture(icon or "Interface\\Icons\\INV_Misc_QuestionMark")
         button.count:SetText(tostring(itemCount))
     end
+    MageHelper:UpdateMinimapButtonIcon()
 end
 
 MainFrame:SetScript("OnShow", function()

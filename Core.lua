@@ -7,6 +7,8 @@ end
 function MageHelper:GetDefaults()
     return {
         remindMissingBuffs = true,
+        showActionPanel = true,
+        minimapAngle = 220,
         layout = {
             container = { x = 0, y = 0, size = 100 },
         },
@@ -55,22 +57,6 @@ function MageHelper:InitializeDatabase()
     container.size = math.max(64, math.min(180, container.size))
 end
 
-function MageHelper:Toggle()
-    if MainFrame then
-        if MainFrame:IsShown() then
-            MainFrame:Hide()
-        else
-            MainFrame:Show()
-        end
-    end
-end
-
-function MageHelper:ShowMenu()
-    if MainFrame then
-        MainFrame:Show()
-    end
-end
-
 SLASH_MAGEHELPER1 = "/magehelper"
 SLASH_MAGEHELPER2 = "/mh"
 
@@ -79,13 +65,13 @@ SlashCmdList["MAGEHELPER"] = function(message)
     message = message:gsub("^%s+", ""):gsub("%s+$", "")
 
     if message == "" then
-        MageHelper:ShowMenu()
-    elseif message == "toggle" then
-        MageHelper:Toggle()
+        MageHelper:OpenOptions()
+    elseif message == "options" then
+        MageHelper:OpenOptions()
     elseif message == "help" then
         MageHelper:Print("Commands:")
-        MageHelper:Print("/mh - open the main menu")
-        MageHelper:Print("/mh toggle - toggle the main window")
+        MageHelper:Print("/mh - open addon settings")
+        MageHelper:Print("/mh options - open addon settings")
         MageHelper:Print("/mh status - show addon status")
     elseif message == "status" then
         for _, kind in ipairs({ "water", "food" }) do

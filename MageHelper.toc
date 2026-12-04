@@ -10,4 +10,7 @@ Spells.lua
 Events.lua
 UI\MainFrame.lua
 UI\ActionButtons.lua
+UI\ResizeHandle.lua
 UI\ActionRefresh.lua
+UI\Options.lua
+UI\MinimapButton.lua
