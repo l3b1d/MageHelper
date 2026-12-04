@@ -6,6 +6,7 @@ eventFrame:RegisterEvent("PLAYER_ENTERING_WORLD")
 eventFrame:RegisterEvent("UNIT_AURA")
 eventFrame:RegisterEvent("BAG_UPDATE")
 eventFrame:RegisterEvent("SPELLS_CHANGED")
+eventFrame:RegisterEvent("PLAYER_REGEN_DISABLED")
 eventFrame:RegisterEvent("PLAYER_REGEN_ENABLED")
 
 local missingBuffs = {}
@@ -46,8 +47,19 @@ eventFrame:SetScript("OnEvent", function(_, event, ...)
             checkBuffReminders()
         end
     elseif event == "PLAYER_LOGIN" or event == "PLAYER_ENTERING_WORLD" then
+        MageHelper:ApplyLayout()
+        MageHelper:UpdateMinimapButtonPosition()
+        if MageHelperDB.showActionPanel then
+            MainFrame:Show()
+        else
+            MainFrame:Hide()
+        end
         checkBuffReminders()
         MageHelper:RefreshActionButtons()
+    elseif event == "PLAYER_REGEN_DISABLED" then
+        if MageHelper.LayoutEditing then
+            MageHelper:SetLayoutEditing(false)
+        end
     elseif event == "BAG_UPDATE" or event == "SPELLS_CHANGED" or event == "PLAYER_REGEN_ENABLED" then
         MageHelper:RefreshActionButtons()
     end

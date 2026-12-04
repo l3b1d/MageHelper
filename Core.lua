@@ -7,6 +7,11 @@ end
 function MageHelper:GetDefaults()
     return {
         remindMissingBuffs = true,
+        showActionPanel = true,
+        minimapAngle = 220,
+        layout = {
+            container = { x = 0, y = 0, size = 100 },
+        },
     }
 end
 
@@ -15,20 +20,41 @@ function MageHelper:InitializeDatabase()
 
     local defaults = self:GetDefaults()
     for key, value in pairs(defaults) do
-        if MageHelperDB[key] == nil then
+        if key ~= "layout" and MageHelperDB[key] == nil then
             MageHelperDB[key] = value
         end
     end
-end
 
-function MageHelper:Toggle()
-    if MainFrame then
-        if MainFrame:IsShown() then
-            MainFrame:Hide()
-        else
-            MainFrame:Show()
+    MageHelperDB.layout = type(MageHelperDB.layout) == "table" and MageHelperDB.layout or {}
+
+    local oldLayout = MageHelperDB.layout
+    local container = oldLayout.container
+    if type(container) ~= "table" then
+        local water = type(oldLayout.water) == "table" and oldLayout.water or {}
+        local food = type(oldLayout.food) == "table" and oldLayout.food or {}
+        local waterX = type(water.x) == "number" and water.x or -75
+        local foodX = type(food.x) == "number" and food.x or 75
+        local waterY = type(water.y) == "number" and water.y or 0
+        local foodY = type(food.y) == "number" and food.y or 0
+        local waterSize = ((type(water.width) == "number" and water.width or 100)
+            + (type(water.height) == "number" and water.height or 100)) / 2
+        local foodSize = ((type(food.width) == "number" and food.width or 100)
+            + (type(food.height) == "number" and food.height or 100)) / 2
+        container = {
+            x = (waterX + foodX) / 2,
+            y = (waterY + foodY) / 2,
+            size = (waterSize + foodSize) / 2,
+        }
+        oldLayout.container = container
+    end
+
+    local defaultContainer = defaults.layout.container
+    for key, value in pairs(defaultContainer) do
+        if type(container[key]) ~= "number" then
+            container[key] = value
         end
     end
+    container.size = math.max(64, math.min(180, container.size))
 end
 
 SLASH_MAGEHELPER1 = "/magehelper"
@@ -38,12 +64,14 @@ SlashCmdList["MAGEHELPER"] = function(message)
     message = string.lower(message or "")
     message = message:gsub("^%s+", ""):gsub("%s+$", "")
 
-    if message == "toggle" or message == "" then
-        MageHelper:Toggle()
+    if message == "" then
+        MageHelper:OpenOptions()
+    elseif message == "options" then
+        MageHelper:OpenOptions()
     elseif message == "help" then
         MageHelper:Print("Commands:")
-        MageHelper:Print("/mh - toggle the main window")
-        MageHelper:Print("/mh toggle - toggle the main window")
+        MageHelper:Print("/mh - open addon settings")
+        MageHelper:Print("/mh options - open addon settings")
         MageHelper:Print("/mh status - show addon status")
     elseif message == "status" then
         for _, kind in ipairs({ "water", "food" }) do
