@@ -9,6 +9,7 @@ Core.lua
 Spells.lua
 Events.lua
 UI\MainFrame.lua
+UI\BuffReminder.lua
 UI\ActionButtons.lua
 UI\ResizeHandle.lua
 UI\ActionRefresh.lua
