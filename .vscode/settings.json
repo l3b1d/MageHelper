@@ -20,5 +20,6 @@
         "GetSpellName",
         "BOOKTYPE_SPELL",
         "NUM_BAG_SLOTS"
-    ]
+    ],
+    "Lua.type.weakUnionCheck": true
 }

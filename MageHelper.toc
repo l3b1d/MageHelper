@@ -9,3 +9,5 @@ Core.lua
 Spells.lua
 Events.lua
 UI\MainFrame.lua
+UI\ActionButtons.lua
+UI\ActionRefresh.lua
