@@ -1,13 +1,27 @@
 MageHelper.Spells = {}
 
-local conjureSpellIDs = {
-    water = { 27090, 10140, 10139, 10138, 6127, 5506, 5505, 5504 },
-    food = { 42955, 33717, 11611, 11419, 3662, 3661, 3370, 990, 597, 587 },
-}
-
-local conjuredItemIDs = {
-    water = { 22018, 22017, 8079, 19300, 3772, 2288, 2136, 5350 },
-    food = { 43523, 43518, 22019, 22895, 8076, 8075, 2287, 1487, 1113, 5349 },
+local conjureRanks = {
+    water = {
+        { spellID = 27090, itemID = 22018 },
+        { spellID = 10140, itemID = 8079 },
+        { spellID = 10139, itemID = 8078 },
+        { spellID = 10138, itemID = 8077 },
+        { spellID = 6127, itemID = 3772 },
+        { spellID = 5506, itemID = 2136 },
+        { spellID = 5505, itemID = 2288 },
+        { spellID = 5504, itemID = 5350 },
+    },
+    food = {
+        { spellID = 42955, itemID = 43518 },
+        { spellID = 33717, itemID = 22019 },
+        { spellID = 28612, itemID = 22895 },
+        { spellID = 10145, itemID = 8076 },
+        { spellID = 10144, itemID = 8075 },
+        { spellID = 6129, itemID = 1487 },
+        { spellID = 990, itemID = 1114 },
+        { spellID = 597, itemID = 1113 },
+        { spellID = 587, itemID = 5349 },
+    },
 }
 
 local buffSpellIDs = {
@@ -41,15 +55,15 @@ function MageHelper.Spells:GetKnownSpellIDs()
 end
 
 function MageHelper.Spells:GetBestConjure(kind)
-    local spellIDs = conjureSpellIDs[kind]
-    if not spellIDs then
+    local ranks = conjureRanks[kind]
+    if not ranks then
         return nil
     end
 
     local known = self:GetKnownSpellIDs()
-    for _, spellID in ipairs(spellIDs) do
-        if known[spellID] then
-            local spellName = GetSpellInfo(spellID)
+    for _, rank in ipairs(ranks) do
+        if known[rank.spellID] then
+            local spellName = GetSpellInfo(rank.spellID)
             if spellName then
                 return spellName
             end
@@ -60,14 +74,14 @@ function MageHelper.Spells:GetBestConjure(kind)
 end
 
 function MageHelper.Spells:GetConjuredItemInBags(kind)
-    local itemIDs = conjuredItemIDs[kind]
-    if not itemIDs then
+    local ranks = conjureRanks[kind]
+    if not ranks then
         return nil, 0
     end
 
     local allowedItems = {}
-    for _, itemID in ipairs(itemIDs) do
-        allowedItems[itemID] = true
+    for _, rank in ipairs(ranks) do
+        allowedItems[rank.itemID] = true
     end
 
     local itemCounts = {}
@@ -82,7 +96,8 @@ function MageHelper.Spells:GetConjuredItemInBags(kind)
         end
     end
 
-    for _, itemID in ipairs(itemIDs) do
+    for _, rank in ipairs(ranks) do
+        local itemID = rank.itemID
         if itemCounts[itemID] then
             return itemID, itemCounts[itemID]
         end

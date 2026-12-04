@@ -46,7 +46,14 @@ SlashCmdList["MAGEHELPER"] = function(message)
         MageHelper:Print("/mh toggle - toggle the main window")
         MageHelper:Print("/mh status - show addon status")
     elseif message == "status" then
-        MageHelper:Print("Loaded")
+        for _, kind in ipairs({ "water", "food" }) do
+            local spellName = MageHelper.Spells:GetBestConjure(kind)
+            if spellName then
+                MageHelper:Print(kind .. ": " .. spellName .. " is ready.")
+            else
+                MageHelper:Print(kind .. ": conjure spell not found in spellbook. Learn it from a mage trainer.")
+            end
+        end
     else
         MageHelper:Print("Unknown command. Type /mh help.")
     end

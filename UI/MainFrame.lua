@@ -95,4 +95,8 @@ function MageHelper:RefreshActionButtons()
     end
 end
 
+frame:SetScript("OnShow", function()
+    MageHelper:RefreshActionButtons()
+end)
+
 frame:Hide()
