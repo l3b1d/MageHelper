@@ -49,9 +49,9 @@ local function createActionButton(kind, titleText, point)
 
     button:SetScript("OnEnter", function(self)
         GameTooltip:SetOwner(self, "ANCHOR_TOP")
-        GameTooltip:SetText(titleText, 1, 1, 1, 1)
-        GameTooltip:AddLine("Left-click: use from bags", 1, 1, 1)
-        GameTooltip:AddLine("Right-click: conjure", 1, 1, 1)
+        GameTooltip:SetText(titleText)
+        GameTooltip:AddLine("Left-click: use conjured " .. kind, 1, 1, 1)
+        GameTooltip:AddLine("Right-click: conjure " .. kind, 1, 1, 1)
         GameTooltip:Show()
     end)
     button:SetScript("OnLeave", function()
@@ -91,15 +91,12 @@ function MageHelper:RefreshActionButtons()
 
         if spellName then
             button.label:SetText(string.format(
-                "%s\nIn bags: %d\nRight-click: conjure",
+                "%s\nItems: %d\nRight-click: conjure",
                 kind,
                 itemCount
             ))
         else
-            button.label:SetText(string.format(
-                "%s\nConjure spell not learned",
-                kind
-            ))
+            button.label:SetText(string.format("%s\nSpell not learned", kind))
         end
     end
 end
