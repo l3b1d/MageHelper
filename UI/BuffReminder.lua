@@ -8,6 +8,13 @@ reminderText:SetPoint("CENTER")
 reminderText:SetTextColor(1, 0.2, 0.2)
 reminderFrame:Hide()
 
+local function getInlineIcon(spell)
+    if spell and spell.icon then
+        return "|T" .. tostring(spell.icon) .. ":18:18:0:0|t "
+    end
+    return ""
+end
+
 function MageHelper:UpdateBuffReminder(missingBuffs, knownBuffs, enabled)
     local missingSpells = {}
     if enabled and missingBuffs and knownBuffs then
@@ -21,11 +28,16 @@ function MageHelper:UpdateBuffReminder(missingBuffs, knownBuffs, enabled)
     local intellect = missingSpells.intellect
     local armor = missingSpells.armor
     if intellect and armor then
-        reminderText:SetText(intellect.name .. " AND " .. armor.name .. " ARE MISSING")
+        reminderText:SetText(
+            getInlineIcon(intellect) .. intellect.name
+            .. " AND "
+            .. getInlineIcon(armor) .. armor.name
+            .. " ARE MISSING"
+        )
     elseif intellect then
-        reminderText:SetText(intellect.name .. " IS MISSING")
+        reminderText:SetText(getInlineIcon(intellect) .. intellect.name .. " IS MISSING")
     elseif armor then
-        reminderText:SetText(armor.name .. " IS MISSING")
+        reminderText:SetText(getInlineIcon(armor) .. armor.name .. " IS MISSING")
     else
         reminderFrame:Hide()
     end
