@@ -1,6 +1,14 @@
 MageHelper.Spells = {}
 
 local conjureRanks = {
+    manaGem = {
+        { spellID = 42985, itemID = 33312 },
+        { spellID = 27101, itemID = 22044 },
+        { spellID = 10054, itemID = 8008 },
+        { spellID = 10053, itemID = 8007 },
+        { spellID = 3552, itemID = 5513 },
+        { spellID = 759, itemID = 5514 },
+    },
     water = {
         { spellID = 27090, itemID = 22018 },
         { spellID = 10140, itemID = 8079 },
@@ -24,6 +32,7 @@ local conjureRanks = {
         { spellID = 587, itemID = 5349 },
     },
 }
+MageHelper.Spells.conjureRanks = conjureRanks
 
 local buffSpellIDs = {
     armor = {
@@ -122,15 +131,19 @@ function MageHelper.Spells:GetKnownBuffSpells()
     return known
 end
 
-function MageHelper.Spells:GetBestConjure(kind)
+function MageHelper.Spells:GetBestConjure(kind, knownSpellIDs)
     local ranks = conjureRanks[kind]
     if not ranks then
         return nil
     end
 
-    local known, scanError = self:GetKnownSpellIDs()
+    local known = knownSpellIDs
+    local scanError
     if not known then
-        return nil, nil, scanError
+        known, scanError = self:GetKnownSpellIDs()
+        if not known then
+            return nil, nil, scanError
+        end
     end
     for _, rank in ipairs(ranks) do
         if known[rank.spellID] then
@@ -142,6 +155,29 @@ function MageHelper.Spells:GetBestConjure(kind)
     end
 
     return nil
+end
+
+function MageHelper.Spells:HasKnownConjure(kind, knownSpellIDs)
+    local ranks = conjureRanks[kind]
+    if not ranks then
+        return false
+    end
+
+    local known = knownSpellIDs
+    if not known then
+        known = self:GetKnownSpellIDs()
+    end
+    if not known then
+        return false
+    end
+
+    for _, rank in ipairs(ranks) do
+        if known[rank.spellID] then
+            return true
+        end
+    end
+
+    return false
 end
 
 function MageHelper.Spells:GetConjuredItemInBags(kind)

@@ -25,7 +25,7 @@ local actionPanelCheckbox = CreateFrame(
     "InterfaceOptionsCheckButtonTemplate"
 )
 actionPanelCheckbox:SetPoint("TOPLEFT", 16, -72)
-_G.MageHelperActionPanelCheckboxText:SetText("Show food and water buttons")
+_G.MageHelperActionPanelCheckboxText:SetText("Show mana gem, food and water buttons")
 actionPanelCheckbox:SetScript("OnClick", function(self)
     if InCombatLockdown() then
         self:SetChecked(MageHelperDB.showActionPanel)

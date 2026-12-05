@@ -74,7 +74,7 @@ SlashCmdList["MAGEHELPER"] = function(message)
         MageHelper:Print("/mh options - open addon settings")
         MageHelper:Print("/mh status - show addon status")
     elseif message == "status" then
-        for _, kind in ipairs({ "water", "food" }) do
+        for _, kind in ipairs({ "manaGem", "water", "food" }) do
             local ok, spellName, spellID, lookupError = pcall(
                 MageHelper.Spells.GetBestConjure,
                 MageHelper.Spells,

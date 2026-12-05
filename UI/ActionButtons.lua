@@ -3,7 +3,7 @@ MageHelper.ActionButtons = actionButtons
 
 local frame = MainFrame
 local actionContainer = CreateFrame("Frame", nil, frame)
-actionContainer:SetSize(88, 44)
+actionContainer:SetSize(132, 44)
 actionContainer:SetPoint("CENTER", frame, "CENTER", 0, -20)
 MageHelper.ActionContainer = actionContainer
 
@@ -28,4 +28,5 @@ local function createActionButton(kind, point)
 end
 
 createActionButton("water", { "LEFT", actionContainer, "LEFT", 0, 0 })
+createActionButton("manaGem", { "CENTER", actionContainer, "CENTER", 0, 0 })
 createActionButton("food", { "RIGHT", actionContainer, "RIGHT", 0, 0 })
