@@ -29,6 +29,9 @@ button:SetScript("OnLeave", function()
 end)
 
 button:SetScript("OnClick", function(self)
+    if MageHelper.LayoutEditor and MageHelper.LayoutEditor.editMode then
+        return
+    end
     if self.dragged then
         self.dragged = nil
         return
@@ -37,6 +40,14 @@ button:SetScript("OnClick", function(self)
 end)
 
 button:SetScript("OnDragStart", function(self)
+    if MageHelper.LayoutEditor and MageHelper.LayoutEditor.editMode then
+        if InCombatLockdown() then return end
+        self.dragged = true
+        if MageHelper.LayoutEditor.SelectElement then
+            MageHelper.LayoutEditor:SelectElement(MageHelper.MinimapButton)
+        end
+        return
+    end
     self.dragged = true
     self:SetScript("OnUpdate", function()
         local cursorX, cursorY = GetCursorPosition()

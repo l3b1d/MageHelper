@@ -87,11 +87,112 @@ resetPositionButton:SetScript("OnClick", function()
     MageHelper:ApplyLayout()
 end)
 
+local editButton = CreateFrame("Button", "MageHelperEditLayoutButton", optionsPanel, "UIPanelButtonTemplate")
+editButton:SetSize(150, 24)
+editButton:SetPoint("TOPRIGHT", -16, -16)
+editButton:SetText("EDIT LAYOUT")
+editButton:SetScript("OnClick", function()
+    if InCombatLockdown() then
+        MageHelper:Print("Layout editing is not available during combat.")
+        return
+    end
+    if MageHelper:BeginLayoutEdit() then
+        HideUIPanel(InterfaceOptionsFrame)
+    end
+end)
+
+local spacingSlider = CreateFrame("Slider", "MageHelperSpacingSlider", optionsPanel, "OptionsSliderTemplate")
+spacingSlider:SetPoint("TOPLEFT", 24, -220)
+spacingSlider:SetWidth(260)
+spacingSlider:SetMinMaxValues(0, 16)
+spacingSlider:SetValueStep(1)
+spacingSlider:SetScript("OnValueChanged", function(self, value)
+    if optionsPanel.loading then return end
+    if not MageHelper:SetContainerSpacing(value) then
+        optionsPanel.loading = true
+        self:SetValue(MageHelperDB.layout.container.spacing)
+        optionsPanel.loading = false
+    end
+end)
+_G.MageHelperSpacingSliderText:SetText("Button spacing")
+_G.MageHelperSpacingSliderLow:SetText("0")
+_G.MageHelperSpacingSliderHigh:SetText("16")
+
+local fontSlider = CreateFrame("Slider", "MageHelperBuffFontSlider", optionsPanel, "OptionsSliderTemplate")
+fontSlider:SetPoint("TOPLEFT", 24, -280)
+fontSlider:SetWidth(260)
+fontSlider:SetMinMaxValues(10, 24)
+fontSlider:SetValueStep(1)
+fontSlider:SetScript("OnValueChanged", function(self, value)
+    if optionsPanel.loading then return end
+    MageHelper:SetBuffReminderFontSize(value)
+end)
+_G.MageHelperBuffFontSliderText:SetText("Buff reminder text size")
+_G.MageHelperBuffFontSliderLow:SetText("10")
+_G.MageHelperBuffFontSliderHigh:SetText("24")
+
+local colorButton = CreateFrame("Button", "MageHelperBuffColorButton", optionsPanel, "UIPanelButtonTemplate")
+colorButton:SetSize(150, 22)
+colorButton:SetPoint("TOPLEFT", 16, -330)
+colorButton:SetText("Buff Reminder Color")
+colorButton:SetScript("OnClick", function()
+    local color = MageHelperDB.layout.buffReminder.color
+    ColorPickerFrame:SetColorRGB(color.r, color.g, color.b)
+    ColorPickerFrame.previousValues = { r = color.r, g = color.g, b = color.b }
+    ColorPickerFrame.func = function()
+        local r, g, b = ColorPickerFrame:GetColorRGB()
+        MageHelper:SetBuffReminderColor(r, g, b)
+    end
+    ColorPickerFrame.cancelFunc = function(previous)
+        local values = previous or ColorPickerFrame.previousValues
+        if values then
+            MageHelper:SetBuffReminderColor(values.r, values.g, values.b)
+        end
+    end
+    ColorPickerFrame:Show()
+end)
+
+local resetColorButton = CreateFrame("Button", "MageHelperResetBuffColorButton", optionsPanel, "UIPanelButtonTemplate")
+resetColorButton:SetSize(150, 22)
+resetColorButton:SetPoint("LEFT", colorButton, "RIGHT", 8, 0)
+resetColorButton:SetText("Reset color")
+resetColorButton:SetScript("OnClick", function()
+    MageHelper:SetBuffReminderColor(1, 0.2, 0.2)
+end)
+
+local gridCheckbox = CreateFrame("CheckButton", "MageHelperGridCheckbox", optionsPanel, "InterfaceOptionsCheckButtonTemplate")
+gridCheckbox:SetPoint("TOPLEFT", 16, -370)
+_G.MageHelperGridCheckboxText:SetText("Show edit grid")
+gridCheckbox:SetScript("OnClick", function(self)
+    MageHelperDB.layout.showGrid = self:GetChecked() and true or false
+    if MageHelper.LayoutEditor.editMode and MageHelper.LayoutEditor.grid then
+        if MageHelperDB.layout.showGrid then
+            MageHelper.LayoutEditor.grid:Show()
+        else
+            MageHelper.LayoutEditor.grid:Hide()
+        end
+    end
+end)
+
+local coordinatesCheckbox = CreateFrame("CheckButton", "MageHelperCoordinatesCheckbox", optionsPanel, "InterfaceOptionsCheckButtonTemplate")
+coordinatesCheckbox:SetPoint("TOPLEFT", 220, -370)
+_G.MageHelperCoordinatesCheckboxText:SetText("Show coordinates")
+coordinatesCheckbox:SetScript("OnClick", function(self)
+    MageHelperDB.layout.showCoordinates = self:GetChecked() and true or false
+    if MageHelper.LayoutEditor.editMode then
+        MageHelper.LayoutEditor:UpdateCoordinates()
+    end
+end)
+
 optionsPanel:SetScript("OnShow", function()
     optionsPanel.loading = true
     reminderCheckbox:SetChecked(MageHelperDB.remindMissingBuffs)
     actionPanelCheckbox:SetChecked(MageHelperDB.showActionPanel)
     scaleSlider:SetValue(MageHelperDB.layout.container.size)
+    spacingSlider:SetValue(MageHelperDB.layout.container.spacing)
+    fontSlider:SetValue(MageHelperDB.layout.buffReminder.fontSize)
+    gridCheckbox:SetChecked(MageHelperDB.layout.showGrid)
+    coordinatesCheckbox:SetChecked(MageHelperDB.layout.showCoordinates)
     optionsPanel.loading = false
 end)
 

@@ -11,7 +11,7 @@ Events.lua
 UI\MainFrame.lua
 UI\BuffReminder.lua
 UI\ActionButtons.lua
-UI\ResizeHandle.lua
 UI\ActionRefresh.lua
 UI\Options.lua
 UI\MinimapButton.lua
+UI\LayoutEditor.lua

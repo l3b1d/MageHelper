@@ -19,7 +19,9 @@
         "DEFAULT_CHAT_FRAME",
         "GetSpellName",
         "BOOKTYPE_SPELL",
-        "NUM_BAG_SLOTS"
+        "NUM_BAG_SLOTS",
+        "UISpecialFrames",
+        "ColorPickerFrame"
     ],
     "Lua.type.weakUnionCheck": true
 }

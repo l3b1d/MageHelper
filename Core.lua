@@ -10,7 +10,10 @@ function MageHelper:GetDefaults()
         showActionPanel = true,
         minimapAngle = 220,
         layout = {
-            container = { x = 0, y = 0, size = 100 },
+            container = { x = 0, y = 0, size = 100, spacing = 0 },
+            buffReminder = { x = 0, y = -120, color = { r = 1, g = 0.2, b = 0.2 }, fontSize = 16 },
+            showGrid = true,
+            showCoordinates = true,
         },
     }
 end
@@ -55,6 +58,24 @@ function MageHelper:InitializeDatabase()
         end
     end
     container.size = math.max(64, math.min(180, container.size))
+    container.spacing = math.max(0, math.min(16, container.spacing))
+
+    local buffReminder = oldLayout.buffReminder
+    if type(buffReminder) ~= "table" then
+        buffReminder = {}
+        oldLayout.buffReminder = buffReminder
+    end
+    if type(buffReminder.x) ~= "number" then buffReminder.x = 0 end
+    if type(buffReminder.y) ~= "number" then buffReminder.y = -120 end
+    if type(buffReminder.fontSize) ~= "number" then buffReminder.fontSize = 16 end
+    buffReminder.fontSize = math.max(10, math.min(24, buffReminder.fontSize))
+    if type(buffReminder.color) ~= "table" then buffReminder.color = {} end
+    buffReminder.color.r = type(buffReminder.color.r) == "number" and buffReminder.color.r or 1
+    buffReminder.color.g = type(buffReminder.color.g) == "number" and buffReminder.color.g or 0.2
+    buffReminder.color.b = type(buffReminder.color.b) == "number" and buffReminder.color.b or 0.2
+
+    if type(oldLayout.showGrid) ~= "boolean" then oldLayout.showGrid = true end
+    if type(oldLayout.showCoordinates) ~= "boolean" then oldLayout.showCoordinates = true end
 end
 
 SLASH_MAGEHELPER1 = "/magehelper"
@@ -75,6 +96,10 @@ SlashCmdList["MAGEHELPER"] = function(message)
         MageHelper:Print("/mh status - show addon status")
     elseif message == "status" then
         for _, kind in ipairs({ "manaGem", "water", "food" }) do
+            local knownIDs, scanError = MageHelper.Spells:GetKnownSpellIDs()
+            if scanError then
+                MageHelper:Print("Spellbook scan warning: " .. tostring(scanError))
+            end
             local ok, spellName, spellID, lookupError = pcall(
                 MageHelper.Spells.GetBestConjure,
                 MageHelper.Spells,

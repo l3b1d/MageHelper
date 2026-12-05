@@ -34,6 +34,9 @@ local conjureRanks = {
 }
 MageHelper.Spells.conjureRanks = conjureRanks
 
+MageHelper.Spells.lastKnownSpellIDs = nil
+MageHelper.Spells.lastKnownBuffSpells = nil
+
 local buffSpellIDs = {
     armor = {
         43023, 27125, 22783, 22782, 6117,
@@ -58,11 +61,13 @@ local function getSpellbookNames()
     local knownSpellNames = {}
     local knownSpellIDs = {}
     local hasSpellbookIDs = type(GetSpellBookItemInfo) == "function"
+    local inspectedSpells = 0
 
     for tabIndex = 1, GetNumSpellTabs() do
         local _, _, offset, numSpells = GetSpellTabInfo(tabIndex)
         if offset and numSpells then
             for spellIndex = offset + 1, offset + numSpells do
+                inspectedSpells = inspectedSpells + 1
                 local spellName, spellRank = getSpellName(spellIndex, bookType)
                 if spellName then
                     knownSpellNames[spellName .. (spellRank or "")] = true
@@ -77,12 +82,19 @@ local function getSpellbookNames()
         end
     end
 
+    if inspectedSpells == 0 then
+        return nil, "spellbook returned no entries"
+    end
+
     return knownSpellNames, knownSpellIDs, hasSpellbookIDs
 end
 
 function MageHelper.Spells:GetKnownSpellIDs()
     local knownSpellNames, knownSpellIDs, hasSpellbookIDs = getSpellbookNames()
     if not knownSpellNames then
+        if MageHelper.Spells.lastKnownSpellIDs then
+            return MageHelper.Spells.lastKnownSpellIDs, knownSpellIDs
+        end
         return nil, knownSpellIDs
     end
 
@@ -100,12 +112,16 @@ function MageHelper.Spells:GetKnownSpellIDs()
         end
     end
 
+    MageHelper.Spells.lastKnownSpellIDs = known
     return known
 end
 
 function MageHelper.Spells:GetKnownBuffSpells()
     local knownSpellNames, knownSpellIDs, hasSpellbookIDs = getSpellbookNames()
     if not knownSpellNames then
+        if MageHelper.Spells.lastKnownBuffSpells then
+            return MageHelper.Spells.lastKnownBuffSpells, knownSpellIDs
+        end
         return nil, knownSpellIDs
     end
 
@@ -128,6 +144,7 @@ function MageHelper.Spells:GetKnownBuffSpells()
         end
     end
 
+    MageHelper.Spells.lastKnownBuffSpells = known
     return known
 end
 

@@ -4,6 +4,7 @@ function MageHelper:RefreshActionButtons()
     end
 
     local knownSpellIDs = MageHelper.Spells:GetKnownSpellIDs()
+    local editing = MageHelper.LayoutEditor and MageHelper.LayoutEditor.editMode
     if not knownSpellIDs then
         knownSpellIDs = {}
     end
@@ -14,19 +15,19 @@ function MageHelper:RefreshActionButtons()
         if knownSpellIDs then
             spellName, spellID = MageHelper.Spells:GetBestConjure(kind, knownSpellIDs)
         end
-        if spellName then
+        if not editing and spellName then
             button:SetAttribute("type2", "spell")
             button:SetAttribute("spell2", spellName)
-        else
+        elseif not editing then
             button:SetAttribute("type2", nil)
             button:SetAttribute("spell2", nil)
         end
 
         local itemID, itemCount = MageHelper.Spells:GetConjuredItemInBags(kind)
-        if itemID then
+        if not editing and itemID then
             button:SetAttribute("type1", "item")
             button:SetAttribute("item1", "item:" .. itemID)
-        else
+        elseif not editing then
             button:SetAttribute("type1", nil)
             button:SetAttribute("item1", nil)
         end

@@ -10,6 +10,7 @@ eventFrame:RegisterEvent("ACTIONBAR_SLOT_CHANGED")
 eventFrame:RegisterEvent("ACTIONBAR_PAGE_CHANGED")
 eventFrame:RegisterEvent("UPDATE_BONUS_ACTIONBAR")
 eventFrame:RegisterEvent("PLAYER_REGEN_ENABLED")
+eventFrame:RegisterEvent("PLAYER_REGEN_DISABLED")
 
 local reportedSpellbookError
 
@@ -54,6 +55,10 @@ eventFrame:SetScript("OnEvent", function(_, event, ...)
         if unit == "player" then
             MageHelper:CheckBuffReminders()
         end
+    elseif event == "PLAYER_REGEN_DISABLED" then
+        if MageHelper.LayoutEditor and MageHelper.LayoutEditor.editMode then
+            MageHelper:EndLayoutEdit(true)
+        end
     elseif event == "PLAYER_LOGIN" or event == "PLAYER_ENTERING_WORLD" then
         MageHelper:ApplyLayout()
         MageHelper:UpdateMinimapButtonPosition()
@@ -65,11 +70,6 @@ eventFrame:SetScript("OnEvent", function(_, event, ...)
         MageHelper:CheckBuffReminders()
         MageHelper:RefreshActionButtons()
     elseif event == "BAG_UPDATE" or event == "SPELLS_CHANGED" or event == "PLAYER_REGEN_ENABLED" then
-        if event == "PLAYER_REGEN_ENABLED" and MainFrame.pendingDragStop then
-            MainFrame.pendingDragStop = nil
-            MainFrame:StopMovingOrSizing()
-            MageHelper:SaveLayout()
-        end
         MageHelper:RefreshActionButtons()
         if event == "SPELLS_CHANGED" then
             MageHelper:CheckBuffReminders()
