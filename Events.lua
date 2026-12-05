@@ -9,7 +9,6 @@ eventFrame:RegisterEvent("SPELLS_CHANGED")
 eventFrame:RegisterEvent("ACTIONBAR_SLOT_CHANGED")
 eventFrame:RegisterEvent("ACTIONBAR_PAGE_CHANGED")
 eventFrame:RegisterEvent("UPDATE_BONUS_ACTIONBAR")
-eventFrame:RegisterEvent("PLAYER_REGEN_DISABLED")
 eventFrame:RegisterEvent("PLAYER_REGEN_ENABLED")
 
 local reportedSpellbookError
@@ -65,11 +64,12 @@ eventFrame:SetScript("OnEvent", function(_, event, ...)
         end
         MageHelper:CheckBuffReminders()
         MageHelper:RefreshActionButtons()
-    elseif event == "PLAYER_REGEN_DISABLED" then
-        if MageHelper.LayoutEditing then
-            MageHelper:SetLayoutEditing(false)
-        end
     elseif event == "BAG_UPDATE" or event == "SPELLS_CHANGED" or event == "PLAYER_REGEN_ENABLED" then
+        if event == "PLAYER_REGEN_ENABLED" and MainFrame.pendingDragStop then
+            MainFrame.pendingDragStop = nil
+            MainFrame:StopMovingOrSizing()
+            MageHelper:SaveLayout()
+        end
         MageHelper:RefreshActionButtons()
         if event == "SPELLS_CHANGED" then
             MageHelper:CheckBuffReminders()

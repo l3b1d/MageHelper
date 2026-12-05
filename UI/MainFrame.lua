@@ -6,8 +6,17 @@ frame:SetPoint("CENTER")
 frame:SetMovable(true)
 frame:EnableMouse(true)
 frame:RegisterForDrag("LeftButton")
-frame:SetScript("OnDragStart", frame.StartMoving)
+frame:SetScript("OnDragStart", function(self)
+    if not InCombatLockdown() then
+        self:StartMoving()
+    end
+end)
 frame:SetScript("OnDragStop", function(self)
+    if InCombatLockdown() then
+        self.pendingDragStop = true
+        return
+    end
+
     self:StopMovingOrSizing()
     MageHelper:SaveLayout()
 end)
@@ -15,11 +24,16 @@ frame:SetFrameStrata("MEDIUM")
 frame:Hide()
 
 function MageHelper:ApplyLayout()
+    if InCombatLockdown() then
+        return false
+    end
+
     local layout = MageHelperDB.layout.container
     MageHelper.ActionContainer:SetScale(layout.size / 100)
     MainFrame:ClearAllPoints()
     MainFrame:SetPoint("CENTER", UIParent, "CENTER", layout.x, layout.y)
     MageHelper:UpdateMinimapButtonPosition()
+    return true
 end
 
 function MageHelper:SetContainerScale(size)

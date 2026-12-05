@@ -16,11 +16,11 @@ function MageHelper:GetDefaults()
 end
 
 function MageHelper:InitializeDatabase()
-    MageHelperDB = MageHelperDB or {}
+    MageHelperDB = type(MageHelperDB) == "table" and MageHelperDB or {}
 
     local defaults = self:GetDefaults()
     for key, value in pairs(defaults) do
-        if key ~= "layout" and MageHelperDB[key] == nil then
+        if key ~= "layout" and type(MageHelperDB[key]) ~= type(value) then
             MageHelperDB[key] = value
         end
     end

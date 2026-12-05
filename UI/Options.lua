@@ -76,6 +76,11 @@ resetPositionButton:SetSize(150, 22)
 resetPositionButton:SetPoint("TOPLEFT", 16, -190)
 resetPositionButton:SetText("Reset position")
 resetPositionButton:SetScript("OnClick", function()
+    if InCombatLockdown() then
+        MageHelper:Print("Reset the action panel position out of combat.")
+        return
+    end
+
     local container = MageHelperDB.layout.container
     container.x = 0
     container.y = 0
